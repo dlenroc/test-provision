@@ -20,6 +20,14 @@ test('retries with a new allocation after preparation times out', {
   expect(prepared(account, 'user')).toEqual({ attempt: 2 })
 })
 
+test('retries with a new allocation after the test times out', {
+  retry: 1,
+  timeout: 500,
+  meta: { provision: needs(account('user', { mode: 'hang' })) },
+}, async ({ prepared }) => {
+  if (prepared(account, 'user').attempt === 1) await new Promise(() => {})
+})
+
 test('retries when the error matches the condition', {
   retry: { count: 1, condition: /RETRY_ME/ },
   meta: { provision: needs(account('user', { mode: 'conditional' })) },

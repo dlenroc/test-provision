@@ -70,7 +70,6 @@ export function withResources<Context extends object>(
       next: number;
       retryCount: number;
       retry: number;
-      aborted?: AbortSignal;
     }
   >();
   const extended = (base as unknown as TestAPI<object>).extend(
@@ -129,10 +128,7 @@ export function withResources<Context extends object>(
             }
           }
         })());
-      const onAbort = () => {
-        state.aborted = signal;
-        void release().catch(() => {});
-      };
+      const onAbort = () => void release().catch(() => {});
       signal.addEventListener("abort", onAbort, { once: true });
       cleanupResource = async () => {
         signal.removeEventListener("abort", onAbort);
@@ -159,9 +155,8 @@ export function withResources<Context extends object>(
           .prefetchRetry(task.id, attempt + 1)
           .catch(() => {});
       };
-      // Vitest retains the same signal after a timed-out attempt. Its stale abort
-      // must not prevent the runner's next retry; normal teardown still owns release.
-      if (signal.aborted && state.aborted !== signal) {
+      // Each attempt has its own signal; it starts aborted only after a run was cancelled.
+      if (signal.aborted) {
         onAbort();
         throw signal.reason;
       }

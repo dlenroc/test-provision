@@ -18,6 +18,12 @@ test('Vitest releases timed-out attempts and respects retry conditions', { timeo
     { type: 'flow', stage: 'recover:test:1' },
     { type: 'flow', stage: 'recover:cleanup:2' },
   ])
+  expect(events.filter(event => event.type === 'flow' && event.stage.startsWith('hang:'))).toEqual([
+    { type: 'flow', stage: 'hang:start:1' },
+    { type: 'flow', stage: 'hang:cleanup:1' },
+    { type: 'flow', stage: 'hang:start:2' },
+    { type: 'flow', stage: 'hang:cleanup:2' },
+  ])
   expect(events.filter(event => event.type === 'flow' &&
     /^(conditional|expected):/.test(event.stage))).toEqual([
     { type: 'flow', stage: 'conditional:start:1' },
