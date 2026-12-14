@@ -108,10 +108,12 @@ export function provision(options: ProvisionOptions): Plugin {
         options,
         (declaration) => services.resolve(declaration),
       );
-      if (options.precollect && options.concurrency?.prefetch !== 0 && specifications.length) {
-        const result = await vitestContext!.collectTests([...specifications]);
+      // Type-check modules have no runtime tests, and collecting them never settles.
+      const runtime = specifications.filter((specification) => specification.pool !== "typescript");
+      if (options.precollect && options.concurrency?.prefetch !== 0 && runtime.length) {
+        const result = await vitestContext!.collectTests(runtime);
         // collectTests also returns cached modules from earlier runs.
-        const selected = new Set(specifications.map((specification) => specification.taskId));
+        const selected = new Set(runtime.map((specification) => specification.taskId));
         const forecasts: TestForecast[] = [];
         for (const module of result.testModules) {
           if (!selected.has(module.id)) continue;

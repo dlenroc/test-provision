@@ -14,6 +14,7 @@ export default defineConfig({
   })],
   test: {
     include: ['test/fixtures/vitest/provision.fixture.ts'],
+    typecheck: { enabled: !browser, include: ['test/fixtures/vitest/*.test-d.ts'] },
     browser: {
       enabled: browser,
       headless: true,
